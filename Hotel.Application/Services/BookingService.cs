@@ -1,5 +1,6 @@
 ﻿using Hotel.Application.Contracts.Booking;
 using Hotel.Application.Mappers;
+using Hotel.Domain.IRepositories;
 
 namespace Hotel.Application.Services;
 
@@ -21,14 +22,14 @@ public class BookingService(
         var bookings = await _bookings.ReadAll(ct);
         return bookings.Select(b => BookingMapper.ToDto(b));
     }
-    
+
     /// <inheritdoc/>
     public async Task<BookingResponseDto?> GetByIdAsync(int id, CancellationToken ct = default)
     {
         var booking = await _bookings.Read(id, ct);
         return booking is null ? null : BookingMapper.ToDto(booking);
     }
-    
+
     /// <inheritdoc/>
     public async Task<BookingResponseDto> CreateAsync(BookingCreateUpdateDto dto, CancellationToken ct = default)
     {
@@ -55,7 +56,7 @@ public class BookingService(
         await _bookings.Create(booking, ct);
         return BookingMapper.ToDto(booking);
     }
-    
+
     /// <inheritdoc/>
     public async Task<BookingResponseDto?> UpdateAsync(int id, BookingCreateUpdateDto dto, CancellationToken ct = default)
     {
@@ -80,7 +81,7 @@ public class BookingService(
         await _bookings.Update(booking, ct);
         return BookingMapper.ToDto(booking);
     }
-    
+
     /// <inheritdoc/>
     public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)
         => await _bookings.Delete(id, ct);

@@ -1,5 +1,6 @@
 ﻿using Hotel.Application.Contracts.Room;
 using Hotel.Application.Mappers;
+using Hotel.Domain.IRepositories;
 
 namespace Hotel.Application.Services;
 
@@ -16,14 +17,14 @@ public class RoomService(IRoomRepository _rooms, IRoomTypeRepository _roomTypes)
         var rooms = await _rooms.ReadAll(ct);
         return rooms.Select(r => RoomMapper.ToDto(r));
     }
-    
+
     /// <inheritdoc/>
     public async Task<RoomResponseDto?> GetByIdAsync(int id, CancellationToken ct = default)
     {
         var room = await _rooms.Read(id, ct);
         return room is null ? null : RoomMapper.ToDto(room);
     }
-    
+
     /// <inheritdoc/>
     public async Task<RoomResponseDto> CreateAsync(RoomCreateUpdateDto dto, CancellationToken ct = default)
     {
@@ -45,7 +46,7 @@ public class RoomService(IRoomRepository _rooms, IRoomTypeRepository _roomTypes)
         var response = await _rooms.Create(room, ct);
         return RoomMapper.ToDto(response);
     }
-    
+
     /// <inheritdoc/>
     public async Task<RoomResponseDto?> UpdateAsync(int id, RoomCreateUpdateDto dto, CancellationToken ct = default)
     {
@@ -64,7 +65,7 @@ public class RoomService(IRoomRepository _rooms, IRoomTypeRepository _roomTypes)
         await _rooms.Update(room, ct);
         return RoomMapper.ToDto(room);
     }
-   
+
     /// <inheritdoc/>
     public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)
         => await _rooms.Delete(id, ct);

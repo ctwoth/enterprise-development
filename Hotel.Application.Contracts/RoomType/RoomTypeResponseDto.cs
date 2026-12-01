@@ -1,6 +1,6 @@
-﻿using Hotel.Domain.Shared.Enums;
+﻿namespace Hotel.Application.Contracts.RoomType;
 
-namespace Hotel.Application.Contracts.RoomType;
+using Hotel.Domain.Shared.Enums;
 
 /// <summary>
 /// DTO для GET запросов к типам номеров

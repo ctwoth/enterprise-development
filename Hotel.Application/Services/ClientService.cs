@@ -1,5 +1,6 @@
 ﻿using Hotel.Application.Contracts.Client;
 using Hotel.Application.Mappers;
+using Hotel.Domain.IRepositories;
 
 namespace Hotel.Application.Services;
 
@@ -15,14 +16,14 @@ public class ClientService(IClientRepository _clients) : IClientService
         var clients = await _clients.ReadAll(ct);
         return clients.Select(c => ClientMapper.ToDto(c));
     }
-    
+
     /// <inheritdoc/>
     public async Task<ClientResponseDto?> GetByIdAsync(int id, CancellationToken ct = default)
     {
         var client = await _clients.Read(id, ct);
         return client is null ? null : ClientMapper.ToDto(client);
     }
-    
+
     /// <inheritdoc/>
     public async Task<ClientResponseDto> CreateAsync(ClientCreateUpdateDto dto, CancellationToken ct = default)
     {
@@ -41,7 +42,7 @@ public class ClientService(IClientRepository _clients) : IClientService
         var respose = await _clients.Create(client, ct);
         return ClientMapper.ToDto(respose);
     }
-    
+
     /// <inheritdoc/>
     public async Task<ClientResponseDto?> UpdateAsync(int id, ClientCreateUpdateDto dto, CancellationToken ct = default)
     {
@@ -58,7 +59,7 @@ public class ClientService(IClientRepository _clients) : IClientService
         await _clients.Update(client, ct);
         return ClientMapper.ToDto(client);
     }
-    
+
     /// <inheritdoc/>
     public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)
         => await _clients.Delete(id, ct);

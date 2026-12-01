@@ -1,5 +1,6 @@
-﻿using Hotel.Domain;
-using Hotel.Domain.Entities;
+﻿using Hotel.Domain.Entities;
+
+namespace Hotel.Domain.IRepositories;
 
 /// <summary>
 /// Наследник базового репозитория для номеров

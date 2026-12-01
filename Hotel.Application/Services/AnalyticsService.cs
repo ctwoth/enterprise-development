@@ -1,6 +1,7 @@
 ﻿using Hotel.Application.Contracts;
 using Hotel.Application.Contracts.Booking;
 using Hotel.Application.Mappers;
+using Hotel.Domain.IRepositories;
 using Hotel.Domain.Shared.Enums;
 
 namespace Hotel.Application.Services;
@@ -31,7 +32,7 @@ public class AnalyticsService(IBookingRepository _bookings, IRoomRepository _roo
 
         return new ClientsByRoomTypeDto(category, clients);
     }
-    
+
     /// <inheritdoc/>
     public async Task<IEnumerable<BookingResponseDto>>
         GetCurrentBookingsAsync(CancellationToken ct = default)
@@ -44,7 +45,7 @@ public class AnalyticsService(IBookingRepository _bookings, IRoomRepository _roo
             .Select(b => BookingMapper.ToDto(b))
             .ToList();
     }
-    
+
     /// <inheritdoc/>
     public async Task<IEnumerable<RoomBookingCountDto>>
         GetTop5FrequentlyBookedRoomsAsync(CancellationToken ct = default)
@@ -58,7 +59,7 @@ public class AnalyticsService(IBookingRepository _bookings, IRoomRepository _roo
             .Take(5)
             .ToList();
     }
-    
+
     /// <inheritdoc/>
     public async Task<IEnumerable<RoomBookingCountDto>>
         GetBookingCountForEachRoomAsync(CancellationToken ct = default)
@@ -72,7 +73,7 @@ public class AnalyticsService(IBookingRepository _bookings, IRoomRepository _roo
                 bookings.Count(b => b.Room.Id == r.Id)))
             .ToList();
     }
-    
+
     /// <inheritdoc/>
     public async Task<IEnumerable<ClientTotalSpentDto>>
         GetTop5ClientsByTotalSpentAsync(CancellationToken ct = default)

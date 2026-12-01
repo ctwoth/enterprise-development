@@ -1,6 +1,8 @@
 ﻿using Hotel.Domain.Entities;
-using Hotel.Infrastructure;
+using Hotel.Domain.IRepositories;
 using Microsoft.EntityFrameworkCore;
+
+namespace Hotel.Infrastructure.Repositories;
 
 public class BookingRepository(HotelDbContext context) :
     EfRepository<Booking, int>(context), IBookingRepository

@@ -1,6 +1,5 @@
 ﻿using Hotel.Application.Contracts.RoomType;
 using Microsoft.AspNetCore.Mvc;
-using System.ComponentModel;
 
 namespace Hotel.WebAPI.Controllers;
 

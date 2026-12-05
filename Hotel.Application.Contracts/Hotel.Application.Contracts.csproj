@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="Protos\Booking.proto" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Hotel.Domain.Shared\Hotel.Domain.Shared.csproj" />
   </ItemGroup>
 

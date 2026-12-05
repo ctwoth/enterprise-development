@@ -1,7 +1,7 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-var postgres = builder.AddMySql("mysql");
-var hotelDb = postgres.AddDatabase("hoteldb");
+var mysql = builder.AddMySql("mysql");
+var hotelDb = mysql.AddDatabase("hoteldb");
 
 var migrationService = builder.AddProject<Projects.Hotel_MigrationService>("migrationservice")
     .WithReference(hotelDb)

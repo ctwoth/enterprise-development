@@ -4,7 +4,6 @@ using Hotel.Application.Contracts.Client;
 using Hotel.Application.Contracts.Room;
 using Hotel.Application.Contracts.RoomType;
 using Hotel.Application.Services;
-using Hotel.Domain;
 using Hotel.Domain.IRepositories;
 using Hotel.Infrastructure;
 using Hotel.Infrastructure.Repositories;
@@ -23,7 +22,6 @@ builder.Services.AddDbContext<HotelDbContext>(options =>
     .UseSnakeCaseNamingConvention();
 });
 
-builder.Services.AddScoped(typeof(IRepository<,>), typeof(EfRepository<,>));
 builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 builder.Services.AddScoped<IClientRepository, ClientRepository>();
 builder.Services.AddScoped<IRoomRepository, RoomRepository>();

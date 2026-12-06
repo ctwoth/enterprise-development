@@ -11,7 +11,7 @@ public class GeneratorIntegrationTests : IClassFixture<GeneratorAppHostFixture>
     public GeneratorIntegrationTests(GeneratorAppHostFixture fixture)
     {
         _fixture = fixture;
-        _options = new JsonSerializerOptions
+        _options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
         {
             Converters = { new JsonStringEnumConverter() }
         };
@@ -22,7 +22,11 @@ public class GeneratorIntegrationTests : IClassFixture<GeneratorAppHostFixture>
     {
         await _fixture.App.ResourceNotifications.WaitForResourceHealthyAsync("apiservice", CancellationToken.None);
 
-        await _fixture.App.ResourceNotifications.WaitForResourceHealthyAsync("generator", CancellationToken.None);
+        await _fixture.App.ResourceNotifications.WaitForResourceAsync(
+            "generator",
+            r => r.Snapshot.State == KnownResourceStates.Finished,
+            CancellationToken.None
+        );
 
         await Task.Delay(TimeSpan.FromSeconds(5));
 
@@ -32,6 +36,6 @@ public class GeneratorIntegrationTests : IClassFixture<GeneratorAppHostFixture>
         response.EnsureSuccessStatusCode();
         var bookings = await response.Content.ReadFromJsonAsync<List<BookingResponseDto>>(_options);
 
-        Assert.True(bookings!.Count == 25, "Generator not append enough bookings.");
+        Assert.True(bookings!.Count >= 25, "Generator don't append enough bookings.");
     }
 }

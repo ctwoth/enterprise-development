@@ -33,8 +33,8 @@ public class BookingStreamingService : BackgroundService
 
         try
         {
-            var apiUrl = Environment.GetEnvironmentVariable("services__apiservice__http__0")
-                         ?? "http://localhost:5000";
+            var apiUrl = Environment.GetEnvironmentVariable("services__apiservice__https__0")
+                         ?? "https://localhost:5000";
 
             using var channel = GrpcChannel.ForAddress(apiUrl);
             var client = new BookingGeneratorServiceClient(channel);

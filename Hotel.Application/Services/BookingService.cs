@@ -42,6 +42,9 @@ public class BookingService(
             })
             throw new ArgumentException("Все поля обязательны для заполнения при создании.");
 
+        if (dto.DaysOfStay is null or 0)
+            throw new ArgumentException("Количество дней должно быть больше 0");
+
         var client = await _clients.Read(clientId, ct);
         var room = await _rooms.Read(roomId, ct);
 
@@ -53,8 +56,8 @@ public class BookingService(
 
         var booking = BookingMapper.ToEntity(dto, client, room);
 
-        await _bookings.Create(booking, ct);
-        return BookingMapper.ToDto(booking);
+        var rez = await _bookings.Create(booking, ct);
+        return BookingMapper.ToDto(rez);
     }
 
     /// <inheritdoc/>

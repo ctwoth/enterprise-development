@@ -15,6 +15,8 @@ public class ApiIntegrationTests : IClassFixture<ApiAppHostFixture>
     [Fact]
     public async Task GetBookings_ShouldReturnSeededData()
     {
+        await App.ResourceNotifications.WaitForResourceHealthyAsync("apiservice", CancellationToken.None);
+
         var response = await _client.GetAsync("/api/bookings");
 
         response.EnsureSuccessStatusCode();
@@ -27,6 +29,8 @@ public class ApiIntegrationTests : IClassFixture<ApiAppHostFixture>
     [Fact]
     public async Task GetAnalytics_ShouldReturnSuccess()
     {
+        await App.ResourceNotifications.WaitForResourceHealthyAsync("apiservice", CancellationToken.None);
+
         var response = await _client.GetAsync("/api/analytics/popular-categories");
 
         response.EnsureSuccessStatusCode();
@@ -37,6 +41,8 @@ public class ApiIntegrationTests : IClassFixture<ApiAppHostFixture>
     [Fact]
     public async Task FullCrudCycle_ShouldWorkCorrectly()
     {
+        await App.ResourceNotifications.WaitForResourceHealthyAsync("apiservice", CancellationToken.None);
+
         var newBooking = new BookingCreateUpdateDto(1, 1, DateOnly.FromDateTime(DateTime.Today.AddDays(10)), 3);
         var createResponse = await _client.PostAsJsonAsync("/api/bookings", newBooking);
 
@@ -66,6 +72,8 @@ public class ApiIntegrationTests : IClassFixture<ApiAppHostFixture>
     [Fact]
     public async Task CreateBooking_WithInvalidData_ShouldReturnBadRequest()
     {
+        await App.ResourceNotifications.WaitForResourceHealthyAsync("apiservice", CancellationToken.None);
+
         var invalidBooking = new BookingCreateUpdateDto(1, 1, DateOnly.FromDateTime(DateTime.Today), 0);
 
         var response = await _client.PostAsJsonAsync("/api/bookings", invalidBooking);

@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Hotel.Domain\Hotel.Domain.csproj" />
+    <ProjectReference Include="..\..\Hotel.Domain\Hotel.Domain.csproj" />
   </ItemGroup>
 
 </Project>

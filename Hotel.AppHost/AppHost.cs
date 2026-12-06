@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Configuration;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
 var mysql = builder.AddMySql("mysql");
@@ -12,9 +14,13 @@ var apiService = builder.AddProject<Projects.Hotel_WebApi>("apiservice")
     .WaitForCompletion(migrationService)
     .WithExternalHttpEndpoints();
 
-builder.AddProject<Projects.Hotel_Generator_Grpc_Host>("generator")
-    .WithReference(apiService)
-    .WaitFor(apiService);
+var startGenerator = builder.Configuration.GetValue<bool>("App:StartGenerator", true);
 
+if (startGenerator)
+{
+    builder.AddProject<Projects.Hotel_Generator_Grpc_Host>("generator")
+        .WithReference(apiService)
+        .WaitFor(apiService);
+}
 
 builder.Build().Run();

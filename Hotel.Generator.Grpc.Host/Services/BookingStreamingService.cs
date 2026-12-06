@@ -1,8 +1,6 @@
 using Grpc.Net.Client;
 using Hotel.Application.Contracts.Protos;
 using Hotel.Generator.Grpc.Host.Options;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using static Hotel.Application.Contracts.Protos.BookingGeneratorService;
 
@@ -10,13 +8,13 @@ namespace Hotel.Generator.Grpc.Host.Services;
 
 public class BookingStreamingService : BackgroundService
 {
-    private readonly Hotel.Generator.BookingGenerator _generator;
+    private readonly BookingGenerator _generator;
     private readonly ILogger<BookingStreamingService> _logger;
     private readonly BookingStreamingOptions _options;
     private readonly IHostApplicationLifetime _hostApplicationLifetime;
 
     public BookingStreamingService(
-        Hotel.Generator.BookingGenerator generator,
+        BookingGenerator generator,
         ILogger<BookingStreamingService> logger,
         IOptions<BookingStreamingOptions> options,
         IHostApplicationLifetime hostApplicationLifetime

@@ -19,6 +19,12 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Install Aspire workload
+        run: dotnet workload install aspire
+
+      - name: Trust HTTPS development certificate
+        run: dotnet dev-certs https --trust
+
       - name: Restore dependencies
         run: dotnet restore
 

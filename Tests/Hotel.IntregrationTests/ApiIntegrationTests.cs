@@ -1,17 +1,22 @@
-using System.Net;
-using System.Net.Http.Json;
 using Hotel.Application.Contracts.Booking;
-using Xunit;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 public class ApiIntegrationTests : IClassFixture<ApiAppHostFixture>
 {
     private readonly ApiAppHostFixture _fixture;
     private readonly HttpClient _client;
+    private readonly JsonSerializerOptions _options;
 
     public ApiIntegrationTests(ApiAppHostFixture fixture)
     {
         _fixture = fixture;
         _client = fixture.App.CreateHttpClient("apiservice");
+        _options = new JsonSerializerOptions
+        {
+            Converters = { new JsonStringEnumConverter() }
+        };
     }
 
     [Fact]
@@ -23,7 +28,7 @@ public class ApiIntegrationTests : IClassFixture<ApiAppHostFixture>
         var response = await _client.GetAsync("/api/bookings");
 
         response.EnsureSuccessStatusCode();
-        var bookings = await response.Content.ReadFromJsonAsync<List<BookingResponseDto>>();
+        var bookings = await response.Content.ReadFromJsonAsync<List<BookingResponseDto>>(_options);
 
         Assert.NotNull(bookings);
         Assert.True(bookings.Count == 15, "TestData must have 15 bookings.");
@@ -35,7 +40,7 @@ public class ApiIntegrationTests : IClassFixture<ApiAppHostFixture>
         await _fixture.App.ResourceNotifications
             .WaitForResourceHealthyAsync("apiservice", CancellationToken.None);
 
-        var response = await _client.GetAsync("/api/analytics/popular-categories");
+        var response = await _client.GetAsync("/api/analytics/top5-rooms");
 
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadAsStringAsync();
@@ -52,7 +57,7 @@ public class ApiIntegrationTests : IClassFixture<ApiAppHostFixture>
         var createResponse = await _client.PostAsJsonAsync("/api/bookings", newBooking);
 
         Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
-        var createdBooking = await createResponse.Content.ReadFromJsonAsync<BookingResponseDto>();
+        var createdBooking = await createResponse.Content.ReadFromJsonAsync<BookingResponseDto>(_options);
         Assert.NotNull(createdBooking);
         Assert.True(createdBooking.Id > 0);
 
@@ -64,7 +69,7 @@ public class ApiIntegrationTests : IClassFixture<ApiAppHostFixture>
         Assert.Equal(HttpStatusCode.OK, updateResponse.StatusCode);
 
         var getUpdatedResponse = await _client.GetAsync($"/api/bookings/{createdBooking.Id}");
-        var updatedBooking = await getUpdatedResponse.Content.ReadFromJsonAsync<BookingResponseDto>();
+        var updatedBooking = await getUpdatedResponse.Content.ReadFromJsonAsync<BookingResponseDto>(_options);
         Assert.Equal(5u, updatedBooking?.DaysOfStay);
 
         var deleteResponse = await _client.DeleteAsync($"/api/bookings/{createdBooking.Id}");

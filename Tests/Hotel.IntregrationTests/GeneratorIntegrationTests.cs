@@ -1,13 +1,20 @@
 ﻿using Hotel.Application.Contracts.Booking;
 using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 public class GeneratorIntegrationTests : IClassFixture<GeneratorAppHostFixture>
 {
     private readonly GeneratorAppHostFixture _fixture;
+    private readonly JsonSerializerOptions _options;
 
     public GeneratorIntegrationTests(GeneratorAppHostFixture fixture)
     {
         _fixture = fixture;
+        _options = new JsonSerializerOptions
+        {
+            Converters = { new JsonStringEnumConverter() }
+        };
     }
 
     [Fact]
@@ -23,7 +30,7 @@ public class GeneratorIntegrationTests : IClassFixture<GeneratorAppHostFixture>
         var response = await client.GetAsync("/api/bookings");
 
         response.EnsureSuccessStatusCode();
-        var bookings = await response.Content.ReadFromJsonAsync<List<BookingResponseDto>>();
+        var bookings = await response.Content.ReadFromJsonAsync<List<BookingResponseDto>>(_options);
 
         Assert.True(bookings!.Count == 25, "Generator not append enough bookings.");
     }

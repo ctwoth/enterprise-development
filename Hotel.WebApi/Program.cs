@@ -8,6 +8,7 @@ using Hotel.Domain.IRepositories;
 using Hotel.Infrastructure;
 using Hotel.Infrastructure.Repositories;
 using Hotel.ServiceDefaults;
+using Hotel.WebApi.Grpc;
 using Hotel.WebApi.Middleware;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
@@ -15,6 +16,9 @@ using System.Text.Json.Serialization;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
+
+builder.Services.AddGrpc();
+
 builder.Services.AddDbContext<HotelDbContext>(options =>
 {
     var connectionString = builder.Configuration.GetConnectionString("hoteldb");
@@ -53,6 +57,7 @@ app.UseSwaggerUI(options =>
 });
 
 app.MapControllers();
+app.MapGrpcService<BookingGrpcService>();
 app.MapDefaultEndpoints();
 
 app.Run();

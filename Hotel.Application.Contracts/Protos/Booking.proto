@@ -1,13 +1,10 @@
-﻿using Hotel.Application.Contracts;
-using Microsoft.VisualBasic.FileIO;
-
-syntax = "proto3";
+﻿syntax = "proto3";
 
 option csharp_namespace = "Hotel.Application.Contracts.Protos";
 
 package booking;
 
-service BookingGenerator
+service BookingGeneratorService
 {
     rpc GenerateBookings (stream CreateBookingGrpcRequest) returns (BookingGenerationSummary);
 }

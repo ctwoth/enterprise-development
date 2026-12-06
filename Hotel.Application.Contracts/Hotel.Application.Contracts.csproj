@@ -6,13 +6,23 @@
     <Nullable>enable</Nullable>
 	<GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
+  
+  <ItemGroup>
+    <Protobuf Include="Protos\booking.proto" GrpcServices="Both" />
+  </ItemGroup>
+	
 
   <ItemGroup>
-    <Compile Include="Protos\Booking.proto" />
+    <PackageReference Include="Grpc.AspNetCore" Version="2.83.0" />
+    <PackageReference Include="Grpc.Tools" Version="2.83.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Hotel.Domain.Shared\Hotel.Domain.Shared.csproj" />
+    <ProjectReference Include="..\Hotel.ServiceDefaults\Hotel.ServiceDefaults.csproj" />
   </ItemGroup>
 
 </Project>

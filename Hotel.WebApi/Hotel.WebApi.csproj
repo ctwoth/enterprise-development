@@ -24,8 +24,8 @@
     <ProjectReference Include="..\Hotel.ServiceDefaults\Hotel.ServiceDefaults.csproj" />
   </ItemGroup>
 
-	<Target Name="CopyContractXml" AfterTargets="Build">
-		<Copy SourceFiles="$(OutputPath)Hotel.Application.Contracts.xml" DestinationFolder="$(OutputPath)" />
-	</Target>
+  <Target Name="CopyContractXml" AfterTargets="Build">
+	<Copy SourceFiles="$(OutputPath)Hotel.Application.Contracts.xml" DestinationFolder="$(OutputPath)" />
+  </Target>
 
 </Project>

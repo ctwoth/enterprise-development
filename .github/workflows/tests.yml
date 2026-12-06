@@ -9,7 +9,7 @@ on:
 jobs:
   Test:
     runs-on: ubuntu-latest
-
+    
     steps:
       - name: Get repository
         uses: actions/checkout@v7
@@ -18,9 +18,6 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
-
-      - name: Install Aspire workload
-        run: dotnet workload install aspire
 
       - name: Trust HTTPS development certificate
         run: |

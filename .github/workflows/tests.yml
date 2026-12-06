@@ -33,9 +33,7 @@ jobs:
         run: dotnet build --no-restore
 
       - name: Run unit tests
-        run: dotnet test tests/Hotel.Tests/Hotel.Tests.csproj --no-build
-        working-directory: Tests/Hotel.Tests
+        run: ./Tests/Hotel.Tests/bin/Debug/net10.0/Hotel.Tests
 
       - name: Run integration tests
-        run: dotnet test tests/Hotel.IntegrationTest/Hotel.IntegrationTests.csproj --no-build
-        working-directory: Tests/Hotel.IntregrationTests
+        run: ./Tests/Hotel.IntregrationTests/bin/Debug/net10.0/Hotel.IntegrationTests

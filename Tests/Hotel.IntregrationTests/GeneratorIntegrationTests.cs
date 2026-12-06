@@ -28,13 +28,14 @@ public class GeneratorIntegrationTests : IClassFixture<GeneratorAppHostFixture>
             CancellationToken.None
         );
 
-        await Task.Delay(TimeSpan.FromSeconds(5));
+        await Task.Delay(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
 
         var client = _fixture.App.CreateHttpClient("apiservice");
-        var response = await client.GetAsync("/api/bookings");
+        var response = await client.GetAsync("/api/bookings", TestContext.Current.CancellationToken);
 
         response.EnsureSuccessStatusCode();
-        var bookings = await response.Content.ReadFromJsonAsync<List<BookingResponseDto>>(_options);
+        var bookings = await response.Content
+            .ReadFromJsonAsync<List<BookingResponseDto>>(_options, TestContext.Current.CancellationToken);
 
         Assert.True(bookings!.Count >= 25, "Generator don't append enough bookings.");
     }

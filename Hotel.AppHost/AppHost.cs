@@ -9,6 +9,12 @@ var migrationService = builder.AddProject<Projects.Hotel_MigrationService>("migr
 
 var apiService = builder.AddProject<Projects.Hotel_WebApi>("apiservice")
     .WithReference(hotelDb)
-    .WaitForCompletion(migrationService);
+    .WaitForCompletion(migrationService)
+    .WithExternalHttpEndpoints();
+
+builder.AddProject<Projects.Hotel_Generator_Grpc_Host>("generator")
+    .WithReference(apiService)
+    .WaitFor(apiService);
+
 
 builder.Build().Run();

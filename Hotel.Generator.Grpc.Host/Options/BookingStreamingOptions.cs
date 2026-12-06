@@ -8,7 +8,7 @@ public class BookingStreamingOptions
     /// <summary>
     /// Количество броней для отправки
     /// </summary>
-    public int BookingCount { get; set; } = 50;
+    public int BookingCount { get; set; } = 10;
 
     /// <summary>
     /// Задержка между отправками

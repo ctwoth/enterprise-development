@@ -1,0 +1,58 @@
+﻿@page "/bookings"
+@using Hotel.Application.Contracts.Booking
+@inject HttpClient Http
+
+<h3>Список бронирований</h3>
+
+@if (bookings == null)
+{
+    <p><em>Загрузка данных...</em></p>
+}
+else if (!bookings.Any())
+{
+    <p><em>Броней пока нет.</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Клиент</th>
+                <th>Номер</th>
+                <th>Дата заезда</th>
+                <th>Дней</th>
+                <th>Стоимость</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var booking in bookings)
+            {
+                <tr>
+                    <td>@booking.Id</td>
+                    <td>@booking.Client.Surname @booking.Client.Name</td>
+                    <td>@booking.Room.Number</td>
+                    <td>@booking.CheckInDate</td>
+                    <td>@booking.DaysOfStay</td>
+                    <td>@booking.TotalPrice ₽</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<BookingResponseDto>? bookings;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            bookings = await Http.GetFromJsonAsync<List<BookingResponseDto>>("/api/bookings");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error while booking loading: {ex.Message}");
+        }
+    }
+}

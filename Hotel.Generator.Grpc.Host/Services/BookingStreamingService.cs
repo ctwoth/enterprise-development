@@ -36,26 +36,26 @@ public class BookingStreamingService : BackgroundService
         _logger.LogInformation("Generator started. Waiting for 5 seconds...");
         await Task.Delay(5000, stoppingToken);
 
-        try
+        var apiUrl = Environment.GetEnvironmentVariable("services__apiservice__https__0")
+                     ?? "https://localhost:5000";
+
+        using var channel = GrpcChannel.ForAddress(apiUrl);
+        var client = new BookingGeneratorService.BookingGeneratorServiceClient(channel);
+
+        var clientIds = Enumerable.Range(1, 10);
+        var roomIds = Enumerable.Range(1, 10);
+
+        _logger.LogInformation("Generate {Count} bookings...", _options.BookingCount);
+
+        var generatedBookings = _generator.Generate(clientIds, roomIds, _options.BookingCount);
+
+        _logger.LogInformation("Starting streaming sending...");
+
+        using var call = client.GenerateBookings(cancellationToken: stoppingToken);
+
+        foreach (var bookingDto in generatedBookings)
         {
-            var apiUrl = Environment.GetEnvironmentVariable("services__apiservice__https__0")
-                         ?? "https://localhost:5000";
-
-            using var channel = GrpcChannel.ForAddress(apiUrl);
-            var client = new BookingGeneratorService.BookingGeneratorServiceClient(channel);
-
-            var clientIds = Enumerable.Range(1, 10);
-            var roomIds = Enumerable.Range(1, 10);
-
-            _logger.LogInformation("Generate {Count} bookings...", _options.BookingCount);
-
-            var generatedBookings = _generator.Generate(clientIds, roomIds, _options.BookingCount);
-
-            _logger.LogInformation("Starting streaming sending...");
-
-            using var call = client.GenerateBookings(cancellationToken: stoppingToken);
-
-            foreach (var bookingDto in generatedBookings)
+            try
             {
                 var request = new CreateBookingGrpcRequest
                 {
@@ -70,21 +70,19 @@ public class BookingStreamingService : BackgroundService
 
                 await Task.Delay(_options.DelayMilliseconds, stoppingToken);
             }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while streaming");
+            }
+        }
 
-            await call.RequestStream.CompleteAsync();
-            var response = await call.ResponseAsync;
+        await call.RequestStream.CompleteAsync();
+        var response = await call.ResponseAsync;
 
-            _logger.LogInformation("Server responce: {Message}. records made: {CreatedCount}",
-                response.Message, response.CreatedCount);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error while streaming");
-        }
-        finally
-        {
-            _logger.LogInformation("Done. Stoping work...");
-            _hostApplicationLifetime.StopApplication();
-        }
+        _logger.LogInformation("Server responce: {Message}. records made: {CreatedCount}",
+            response.Message, response.CreatedCount);
+
+        _logger.LogInformation("Done. Stoping work...");
+        _hostApplicationLifetime.StopApplication();
     }
 }

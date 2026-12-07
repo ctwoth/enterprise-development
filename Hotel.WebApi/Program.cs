@@ -13,10 +13,6 @@ using Hotel.WebApi.Middleware;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
 
-
-Console.OutputEncoding = System.Text.Encoding.UTF8;
-Console.InputEncoding = System.Text.Encoding.UTF8;
-
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();

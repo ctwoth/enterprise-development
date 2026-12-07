@@ -2,10 +2,12 @@ using Grpc.Net.Client;
 using Hotel.Application.Contracts.Protos;
 using Hotel.Generator.Grpc.Host.Options;
 using Microsoft.Extensions.Options;
-using static Hotel.Application.Contracts.Protos.BookingGeneratorService;
 
 namespace Hotel.Generator.Grpc.Host.Services;
 
+/// <summary>
+/// Сервис генерации и отправки броней в поток
+/// </summary>
 public class BookingStreamingService : BackgroundService
 {
     private readonly BookingGenerator _generator;
@@ -26,6 +28,9 @@ public class BookingStreamingService : BackgroundService
         _hostApplicationLifetime = hostApplicationLifetime;
     }
 
+    /// <summary>
+    /// Генерация броней и отправка в обработчик
+    /// </summary>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         _logger.LogInformation("Generator started. Waiting for 5 seconds...");
@@ -37,7 +42,7 @@ public class BookingStreamingService : BackgroundService
                          ?? "https://localhost:5000";
 
             using var channel = GrpcChannel.ForAddress(apiUrl);
-            var client = new BookingGeneratorServiceClient(channel);
+            var client = new BookingGeneratorService.BookingGeneratorServiceClient(channel);
 
             var clientIds = Enumerable.Range(1, 10);
             var roomIds = Enumerable.Range(1, 10);

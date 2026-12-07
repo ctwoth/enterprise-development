@@ -3,6 +3,9 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+/// <summary>
+/// Интеграционный тест генератора на gRPC
+/// </summary>
 public class GeneratorIntegrationTests : IClassFixture<GeneratorAppHostFixture>
 {
     private readonly GeneratorAppHostFixture _fixture;
@@ -17,6 +20,9 @@ public class GeneratorIntegrationTests : IClassFixture<GeneratorAppHostFixture>
         };
     }
 
+    /// <summary>
+    /// Тест на добавление 10-ти записей генератором
+    /// </summary>
     [Fact]
     public async Task Generator_ShouldPushDataToApi_AndApiShouldSaveIt()
     {

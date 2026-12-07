@@ -1,5 +1,8 @@
 ﻿using Aspire.Hosting;
 
+/// <summary>
+/// Фикстура приложения с генератором для теста
+/// </summary>
 public sealed class GeneratorAppHostFixture : IAsyncLifetime
 {
     public DistributedApplication App { get; private set; }

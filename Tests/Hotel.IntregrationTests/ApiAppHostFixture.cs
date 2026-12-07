@@ -1,5 +1,8 @@
 ﻿using Aspire.Hosting;
 
+/// <summary>
+/// Фикстура приложения без включения генератора для теста Api
+/// </summary>
 public sealed class ApiAppHostFixture : IAsyncLifetime
 {
     public DistributedApplication App { get; private set; } = null!;

@@ -11,5 +11,5 @@
   <Project Path="Hotel.ServiceDefaults/Hotel.ServiceDefaults.csproj" />
   <Project Path="Hotel.WebApi/Hotel.WebApi.csproj" Id="1f088ad4-34b9-4f7e-b097-9cf455fcde8e" />
   <Project Path="Tests/Hotel.Tests/Hotel.Tests.csproj" />
-  <Project Path="Tests/Hotel.IntregrationTests/Hotel.IntegrationTests.csproj" Id="aac49a8b-c009-41aa-a066-576466b3afa0" />
+  <Project Path="Tests/Hotel.IntegrationTests/Hotel.IntegrationTests.csproj" Id="aac49a8b-c009-41aa-a066-576466b3afa0" />
 </Solution>

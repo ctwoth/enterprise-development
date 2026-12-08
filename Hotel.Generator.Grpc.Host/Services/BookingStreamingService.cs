@@ -11,12 +11,10 @@ namespace Hotel.Generator.Grpc.Host.Services;
 /// <param name="generator">Bogus-генератор</param>
 /// <param name="logger">Логгер потока</param>
 /// <param name="options">Параметры генератора</param>
-/// <param name="hostApplicationLifetime">Управление состоянием сервиса</param>
 public class BookingStreamingService(
         BookingGenerator generator,
         ILogger<BookingStreamingService> logger,
-        IOptions<BookingStreamingOptions> options,
-        IHostApplicationLifetime hostApplicationLifetime
+        IOptions<BookingStreamingOptions> options
         ) : BackgroundService
 {
     /// <summary>
@@ -28,7 +26,7 @@ public class BookingStreamingService(
         await Task.Delay(5000, stoppingToken);
 
         var apiUrl = Environment.GetEnvironmentVariable("services__apiservice__https__0")
-                     ?? "https://localhost:5000";
+                     ?? "https://localhost:7176";
 
         using var channel = GrpcChannel.ForAddress(apiUrl);
         var client = new BookingGeneratorService.BookingGeneratorServiceClient(channel);
@@ -36,44 +34,41 @@ public class BookingStreamingService(
         var clientIds = Enumerable.Range(1, 10);
         var roomIds = Enumerable.Range(1, 10);
 
-        logger.LogInformation("Generate {Count} bookings...", options.Value.BookingCount);
+        logger.LogInformation($"Generate {options.Value.BookingCount} bookings...");
 
-        var generatedBookings = generator.Generate(clientIds, roomIds, options.Value.BookingCount);
-
-        logger.LogInformation("Starting streaming sending...");
-
-        using var call = client.GenerateBookings(cancellationToken: stoppingToken);
-
-        foreach (var bookingDto in generatedBookings)
+        while (!stoppingToken.IsCancellationRequested)
         {
-            try
+            var generatedBookings = generator.Generate(clientIds, roomIds, options.Value.BookingCount);
+
+            logger.LogInformation("Starting streaming sending...");
+
+            using var call = client.GenerateBookings(cancellationToken: stoppingToken);
+
+            foreach (var bookingDto in generatedBookings)
             {
-                var request = new CreateBookingGrpcRequest
+                try
                 {
-                    ClientId = bookingDto.ClientId ?? 0,
-                    RoomId = bookingDto.RoomId ?? 0,
-                    CheckInDate = bookingDto.CheckInDate?.ToString("yyyy-MM-dd") ?? "",
-                    DaysOfStay = bookingDto.DaysOfStay ?? 0
-                };
+                    var request = new CreateBookingGrpcRequest
+                    {
+                        ClientId = bookingDto.ClientId ?? 0,
+                        RoomId = bookingDto.RoomId ?? 0,
+                        CheckInDate = bookingDto.CheckInDate?.ToString("yyyy-MM-dd") ?? "",
+                        DaysOfStay = bookingDto.DaysOfStay ?? 0
+                    };
 
-                await call.RequestStream.WriteAsync(request);
-                logger.LogInformation("Sending booking for ClientId: {ClientId}", request.ClientId);
+                    await call.RequestStream.WriteAsync(request);
+                    logger.LogInformation($"Sending booking for ClientId: {request.ClientId}");
 
-                await Task.Delay(options.Value.DelayMilliseconds, stoppingToken);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Error while streaming");
+                    await Task.Delay(options.Value.DelayMilliseconds, stoppingToken);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, "Error while streaming, waiting next iteration...");
+                    
+                }
+                logger.LogInformation($"Waiting {options.Value.DelaySeconds} seconds before next generation...");
+                await Task.Delay(TimeSpan.FromSeconds(options.Value.DelaySeconds), stoppingToken);
             }
         }
-
-        await call.RequestStream.CompleteAsync();
-        var response = await call.ResponseAsync;
-
-        logger.LogInformation("Server responce: {Message}. records made: {CreatedCount}",
-            response.Message, response.CreatedCount);
-
-        logger.LogInformation("Done. Stoping work...");
-        hostApplicationLifetime.StopApplication();
     }
 }

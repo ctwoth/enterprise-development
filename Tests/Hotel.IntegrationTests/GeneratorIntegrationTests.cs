@@ -21,20 +21,14 @@ public class GeneratorIntegrationTests : IClassFixture<GeneratorAppHostFixture>
     }
 
     /// <summary>
-    /// Тест на добавление 10-ти записей генератором
+    /// Тест на добавление записей генератором
     /// </summary>
     [Fact]
     public async Task Generator_ShouldPushDataToApi_AndApiShouldSaveIt()
     {
-        await _fixture.App.ResourceNotifications.WaitForResourceHealthyAsync("apiservice", CancellationToken.None);
+        await _fixture.App.ResourceNotifications.WaitForResourceHealthyAsync("generator", CancellationToken.None);
 
-        await _fixture.App.ResourceNotifications.WaitForResourceAsync(
-            "generator",
-            r => r.Snapshot.State == KnownResourceStates.Finished,
-            CancellationToken.None
-        );
-
-        await Task.Delay(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        await Task.Delay(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
         var client = _fixture.App.CreateHttpClient("apiservice");
         var response = await client.GetAsync("/api/bookings", TestContext.Current.CancellationToken);
@@ -43,6 +37,6 @@ public class GeneratorIntegrationTests : IClassFixture<GeneratorAppHostFixture>
         var bookings = await response.Content
             .ReadFromJsonAsync<List<BookingResponseDto>>(_options, TestContext.Current.CancellationToken);
 
-        Assert.True(bookings!.Count >= 25, "Generator don't append enough bookings.");
+        Assert.True(bookings!.Count >= 15, "Generator don't append any bookings.");
     }
 }

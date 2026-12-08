@@ -11,7 +11,12 @@ public class BookingStreamingOptions
     public int BookingCount { get; set; } = 10;
 
     /// <summary>
-    /// Задержка между отправками
+    /// Задержка между отправками одной броней
     /// </summary>
     public int DelayMilliseconds { get; set; } = 100;
+
+    /// <summary>
+    /// Задержка между циклом отправки
+    /// </summary>
+    public int DelaySeconds { get; set; } = 15;
 }

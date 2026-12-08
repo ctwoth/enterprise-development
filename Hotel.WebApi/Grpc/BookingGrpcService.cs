@@ -8,7 +8,10 @@ namespace Hotel.WebApi.Grpc;
 /// gRPC-сервис приема сгенерированных бронирований
 /// </summary>
 /// <param name="bookingService">Сервис бронирований</param>
-public class BookingGrpcService(IBookingService bookingService) : BookingGeneratorService.BookingGeneratorServiceBase
+/// <param name="logger">Логгер для ошибок</param>
+public class BookingGrpcService(IBookingService bookingService,
+    ILogger<BookingGrpcService> logger
+    ) : BookingGeneratorService.BookingGeneratorServiceBase
 {
     /// <summary>
     /// Чтение броней из потока и отпрвка их в ДБ
@@ -21,24 +24,33 @@ public class BookingGrpcService(IBookingService bookingService) : BookingGenerat
         ServerCallContext context)
     {
         var count = 0;
+        var errors = 0;
 
         await foreach (var request in requestStream.ReadAllAsync(context.CancellationToken))
         {
-            var dto = new BookingCreateUpdateDto(
-                request.ClientId,
-                request.RoomId,
-                DateOnly.Parse(request.CheckInDate),
-                request.DaysOfStay
-            );
+            try
+            {
+                var dto = new BookingCreateUpdateDto(
+                    request.ClientId,
+                    request.RoomId,
+                    DateOnly.Parse(request.CheckInDate),
+                    request.DaysOfStay
+                );
 
-            await bookingService.CreateAsync(dto, context.CancellationToken);
-            count++;
+                await bookingService.CreateAsync(dto, context.CancellationToken);
+                count++;
+            }
+            catch(Exception ex) 
+            {
+                errors++;
+                logger.LogWarning($"Fail to upload dto: {ex.Message}");
+            }
         }
 
         return new BookingGenerationSummary
         {
             CreatedCount = count,
-            Message = "Все брони успешно обработаны и сохранены"
+            Message = $"Added {count} bookings, skiped {errors}."
         };
     }
 }

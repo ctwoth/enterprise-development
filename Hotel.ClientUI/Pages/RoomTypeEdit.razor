@@ -84,11 +84,8 @@ else
         [System.ComponentModel.DataAnnotations.Range(1, 5, ErrorMessage = "От 1 до 5 кроватей")]
         public int? Beds { get; set; }
 
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Укажите наличие ванной")]
-        public bool? HasBath{ get; set; }
-
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Укажите наличие душа")]
-        public bool? HasShower{ get; set; }
+        public bool? HasBath { get; set; } = false;
+        public bool? HasShower{ get; set; } = false;
 
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Укажите стоимость")]
         [System.ComponentModel.DataAnnotations.Range(1200, double.MaxValue, ErrorMessage = "Не менее 1200")]
@@ -164,7 +161,20 @@ else
             }
             else
             {
-                Console.WriteLine($"Ошибка сервера: {await response.Content.ReadAsStringAsync()}");
+                var errorText = await response.Content.ReadAsStringAsync();
+            
+                try 
+                {
+                    var problem = System.Text.Json.JsonDocument.Parse(errorText);
+                    if (problem.RootElement.TryGetProperty("detail", out var detail))
+                        serverError = detail.GetString();
+                    else if (problem.RootElement.TryGetProperty("message", out var msg))
+                        serverError = msg.GetString();
+                }
+                catch
+                {
+                    serverError = errorText;
+                }
             }
         }
         catch (Exception ex)

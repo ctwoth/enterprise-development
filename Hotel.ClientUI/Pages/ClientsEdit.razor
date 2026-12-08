@@ -124,14 +124,8 @@ else
         try
         {
             HttpResponseMessage response;
-            if (Id == 0)
-            {
-                response = await Http.PostAsJsonAsync("api/clients", dto);
-            }
-            else
-            {
-                response = await Http.PutAsJsonAsync($"api/clients/{Id}", dto);
-            }
+            if (Id == 0) response = await Http.PostAsJsonAsync("api/clients", dto);
+            else response = await Http.PutAsJsonAsync($"api/clients/{Id}", dto);
 
             if (response.IsSuccessStatusCode)
             {
@@ -139,7 +133,20 @@ else
             }
             else
             {
-                Console.WriteLine($"Ошибка сервера: {await response.Content.ReadAsStringAsync()}");
+                var errorText = await response.Content.ReadAsStringAsync();
+            
+                try 
+                {
+                    var problem = System.Text.Json.JsonDocument.Parse(errorText);
+                    if (problem.RootElement.TryGetProperty("detail", out var detail))
+                        serverError = detail.GetString();
+                    else if (problem.RootElement.TryGetProperty("message", out var msg))
+                        serverError = msg.GetString();
+                }
+                catch
+                {
+                    serverError = errorText;
+                }
             }
         }
         catch (Exception ex)

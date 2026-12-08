@@ -42,6 +42,7 @@ else
         <div class="mb-3">
             <label class="form-label">Тип комнаты</label>
             <InputSelect @bind-Value="model.RoomTypeId" class="form-select">
+                <option value="" disabled selected></option>
                 @if (roomTypes != null)
                 {
                     @foreach (var rt in roomTypes)
@@ -142,8 +143,20 @@ else
             }
             else
             {
-                var errorContent = await response.Content.ReadAsStringAsync();
-                serverError = $"Ошибка сервера: {errorContent}";
+                var errorText = await response.Content.ReadAsStringAsync();
+            
+                try 
+                {
+                    var problem = System.Text.Json.JsonDocument.Parse(errorText);
+                    if (problem.RootElement.TryGetProperty("detail", out var detail))
+                        serverError = detail.GetString();
+                    else if (problem.RootElement.TryGetProperty("message", out var msg))
+                        serverError = msg.GetString();
+                }
+                catch
+                {
+                    serverError = errorText;
+                }
             }
         }
         catch (Exception ex)

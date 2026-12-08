@@ -1,0 +1,123 @@
+﻿@page "/bookings/edit"
+@page "/bookings/edit/{Id:int}"
+@using Hotel.Application.Contracts.Booking
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<h3>@(Id == 0 ? "Оформление брони" : "Редактирование брони")</h3>
+
+@if (model == null)
+{
+    <p><em>Загрузка...</em></p>
+}
+else
+{
+    <EditForm Model="model" OnValidSubmit="@Save">
+        <div class="mb-3">
+            <label class="form-label">ID клиента</label>
+            <!-- ИСПРАВЛЕНИЕ: InputText заменен на InputNumber, так как ClientId это int? -->
+            <InputNumber @bind-Value="model.ClientId" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">ID комнаты</label>
+            <InputNumber @bind-Value="model.RoomId" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Дата заезда</label>
+            <InputDate @bind-Value="model.CheckInDate" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Длительность заезда</label>
+            <!-- ИСПРАВЛЕНИЕ: Исправлена опечатка DaysOfstay на DaysOfStay, и заменен на InputNumber -->
+            <InputNumber @bind-Value="model.DaysOfStay" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-success">Сохранить</button>
+        <button type="button" class="btn btn-secondary ms-2" @onclick="Back">Отмена</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private class BookingFormModel
+    {
+        public int? ClientId { get; set; }
+        public int? RoomId { get; set; }
+        public DateOnly? CheckInDate { get; set; }
+        public int? DaysOfStay { get; set; }
+    }
+
+    private BookingFormModel? model;
+
+    protected override async Task OnInitializedAsync()
+    {
+        model = new BookingFormModel();
+
+        if (Id != 0)
+        {
+            try
+            {
+                var options = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)
+                {
+                    Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() }
+                };
+
+                var response = await Http.GetFromJsonAsync<BookingResponseDto>($"api/bookings/{Id}", options);
+
+                if (response != null)
+                {
+                    model.ClientId = response.Client.Id;
+                    model.RoomId = response.Room.Id;
+                    model.CheckInDate = response.CheckInDate;
+                    model.DaysOfStay = (int) response.DaysOfStay;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка загрузки: {ex.Message}");
+            }
+        }
+    }
+
+    private async Task Save()
+    {
+        var dto = new BookingCreateUpdateDto(
+            model!.ClientId,
+            model.RoomId,
+            model.CheckInDate,
+            (uint?) model.DaysOfStay
+        );
+
+        try
+        {
+            HttpResponseMessage response;
+            if (Id == 0)
+            {
+                response = await Http.PostAsJsonAsync("api/bookings", dto);
+            }
+            else
+            {
+                response = await Http.PutAsJsonAsync($"api/bookings/{Id}", dto);
+            }
+
+            if (response.IsSuccessStatusCode)
+            {
+                Back();
+            }
+            else
+            {
+                Console.WriteLine($"Ошибка сервера: {await response.Content.ReadAsStringAsync()}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка отправки: {ex.Message}");
+        }
+    }
+
+    private void Back()
+    {
+        Navigation.NavigateTo("/bookings");
+    }
+}

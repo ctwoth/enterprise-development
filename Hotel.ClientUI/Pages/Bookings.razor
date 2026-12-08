@@ -1,8 +1,13 @@
 ﻿@page "/bookings"
 @using Hotel.Application.Contracts.Booking
 @inject HttpClient Http
+@inject NavigationManager Navigation
 
 <h3>Список бронирований</h3>
+
+<div class="mb-3">
+    <button class="btn btn-primary" @onclick="CreateNew">Оформить бронирование</button>
+</div>
 
 @if (bookings == null)
 {
@@ -19,7 +24,7 @@ else
             <tr>
                 <th>ID</th>
                 <th>Клиент</th>
-                <th>Номер</th>
+                <th>Номер комнаты</th>
                 <th>Дата заезда</th>
                 <th>Дней</th>
                 <th>Стоимость</th>
@@ -35,6 +40,10 @@ else
                     <td>@booking.CheckInDate</td>
                     <td>@booking.DaysOfStay</td>
                     <td>@booking.TotalPrice ₽</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning me-2" @onclick="() => Edit(booking.Id)">Изменить</button>
+                        <button class="btn btn-sm btn-danger" @onclick="() => Delete(booking.Id)">Удалить</button>
+                    </td>
                 </tr>
             }
         </tbody>
@@ -46,6 +55,10 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        await LoadBookings();
+    }
+
+    private async Task LoadBookings(){
         try
         {
             var options = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)
@@ -60,4 +73,30 @@ else
             Console.WriteLine($"Error while booking loading: {ex.Message}");
         }
     }
+
+    private void CreateNew()
+    {
+        Navigation.NavigateTo("/bookings/edit");
+    }
+
+    private void Edit(int id)
+    {
+        Navigation.NavigateTo($"/bookings/edit/{id}");
+    }
+
+    private async Task Delete(int id)
+    {
+        var confirm = await JSRuntime.InvokeAsync<bool>("confirm", "Вы уверены, что хотите удалить бронирование?");
+        if (confirm)
+        {
+            var response = await Http.DeleteAsync($"api/bookings/{id}");
+            if (response.IsSuccessStatusCode)
+            {
+                await LoadBookings();
+            }
+        }
+    }
+
+    [Inject] private IJSRuntime JSRuntime { get; set; } = default!;
+
 }

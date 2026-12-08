@@ -48,7 +48,12 @@ else
     {
         try
         {
-            bookings = await Http.GetFromJsonAsync<List<BookingResponseDto>>("/api/bookings");
+            var options = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)
+            {
+                Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() }
+            };
+
+            bookings = await Http.GetFromJsonAsync<List<BookingResponseDto>>("api/bookings", options);
         }
         catch (Exception ex)
         {

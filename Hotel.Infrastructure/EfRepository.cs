@@ -20,7 +20,7 @@ public class EfRepository<T, TId>(HotelDbContext Context) : IRepository<T, TId>
 
     /// <inheritdoc/>
     public virtual async Task<IList<T>> ReadAll(CancellationToken ct = default)
-        => await DbSet.ToListAsync(ct);
+        => await DbSet.OrderBy(e => EF.Property<TId>(e, "Id")).ToListAsync(ct);
 
     /// <inheritdoc/>
     public virtual async Task<T> Create(T entity, CancellationToken ct = default)

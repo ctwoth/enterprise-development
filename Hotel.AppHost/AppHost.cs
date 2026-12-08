@@ -23,7 +23,7 @@ if (startGenerator)
         .WaitFor(apiService);
 }
 
-builder.AddProject<Projects.Hotel_ClientUI>("clientui")
+var client = builder.AddProject<Projects.Hotel_ClientUI>("clientui")
     .WithReference(apiService)
     .WaitFor(apiService);
 

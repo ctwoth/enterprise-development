@@ -1,4 +1,4 @@
-﻿namespace Hotel.Application.Contracts.Analitic;
+﻿namespace Hotel.Application.Contracts.Analytic;
 
 /// <summary>
 /// DTO номера и кол-ва его бронирований

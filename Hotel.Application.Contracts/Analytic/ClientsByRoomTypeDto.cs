@@ -1,7 +1,7 @@
 ﻿using Hotel.Application.Contracts.Client;
 using Hotel.Domain.Shared.Enums;
 
-namespace Hotel.Application.Contracts.Analitic;
+namespace Hotel.Application.Contracts.Analytic;
 
 /// <summary>
 /// DTO категории номеров и их клиентов

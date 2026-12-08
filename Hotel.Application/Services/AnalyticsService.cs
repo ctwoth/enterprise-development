@@ -1,5 +1,6 @@
 ﻿using Hotel.Application.Contracts;
 using Hotel.Application.Contracts.Booking;
+using Hotel.Application.Contracts.Analytic;
 using Hotel.Application.Mappers;
 using Hotel.Domain.IRepositories;
 using Hotel.Domain.Shared.Enums;

@@ -13,13 +13,21 @@
 else
 {
     <EditForm Model="model" OnValidSubmit="@Save">
+        <DataAnnotationsValidator />
+        @if (!string.IsNullOrEmpty(serverError))
+        {
+            <div class="alert alert-danger">@serverError</div>
+        }
+
         <div class="mb-3">
             <label class="form-label">Имя</label>
             <InputText @bind-Value="model.Name" class="form-control" />
+            <ValidationMessage For="@(() => model.Name)" />
         </div>
         <div class="mb-3">
             <label class="form-label">Фамилия</label>
             <InputText @bind-Value="model.Surname" class="form-control" />
+            <ValidationMessage For="@(() => model.Surname)" />
         </div>
         <div class="mb-3">
             <label class="form-label">Отчество (необязательно)</label>
@@ -28,18 +36,21 @@ else
         <div class="mb-3">
             <label class="form-label">Паспорт</label>
             <InputText @bind-Value="model.PassportNumber" class="form-control" />
+            <ValidationMessage For="@(() => model.PassportNumber)" />
         </div>
         <div class="mb-3">
             <label class="form-label">Дата рождения</label>
             <InputDate @bind-Value="model.BirthDate" class="form-control" />
+            <ValidationMessage For="@(() => model.BirthDate)" />
         </div>
         <div class="mb-3">
             <label class="form-label">Гражданство</label>
             <InputText @bind-Value="model.Citizenship" class="form-control" />
+            <ValidationMessage For="@(() => model.Citizenship)" />
         </div>
 
         <button type="submit" class="btn btn-success">Сохранить</button>
-        <button type="button" class="btn btn-secondary ms-2" @onclick="Cancel">Отмена</button>
+        <button type="button" class="btn btn-secondary ms-2" @onclick="Back">Отмена</button>
     </EditForm>
 }
 
@@ -48,15 +59,26 @@ else
 
     private class ClientFormModel
     {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Укажите имя")]
         public string? Name { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Укажите фамилию")]
         public string? Surname { get; set; }
+
         public string? Patronymic { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Укажите номер паспорта")]
         public string? PassportNumber { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Укажите дату рождения")]
         public DateOnly? BirthDate { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Укажите гражданство")]
         public string? Citizenship { get; set; }
     }
 
     private ClientFormModel? model;
+    private string? serverError;
 
     protected override async Task OnInitializedAsync()
     {
@@ -88,6 +110,8 @@ else
 
     private async Task Save()
     {
+        serverError = null;
+
         var dto = new ClientCreateUpdateDto(
             model!.Name,
             model.Surname,
@@ -111,7 +135,7 @@ else
 
             if (response.IsSuccessStatusCode)
             {
-                Navigation.NavigateTo("/clients");
+                Back();
             }
             else
             {
@@ -124,7 +148,7 @@ else
         }
     }
 
-    private void Cancel()
+    private void Back()
     {
         Navigation.NavigateTo("/clients");
     }

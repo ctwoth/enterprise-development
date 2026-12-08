@@ -1,5 +1,5 @@
 ﻿using Hotel.Application.Contracts.Booking;
-using Hotel.Application.Contracts.Analitic;
+using Hotel.Application.Contracts.Analytic;
 using Hotel.Domain.Shared.Enums;
 
 namespace Hotel.Application.Contracts;

@@ -8,32 +8,23 @@ namespace Hotel.Generator.Grpc.Host.Services;
 /// <summary>
 /// Сервис генерации и отправки броней в поток
 /// </summary>
-public class BookingStreamingService : BackgroundService
-{
-    private readonly BookingGenerator _generator;
-    private readonly ILogger<BookingStreamingService> _logger;
-    private readonly BookingStreamingOptions _options;
-    private readonly IHostApplicationLifetime _hostApplicationLifetime;
-
-    public BookingStreamingService(
+/// <param name="generator">Bogus-генератор</param>
+/// <param name="logger">Логгер потока</param>
+/// <param name="options">Параметры генератора</param>
+/// <param name="hostApplicationLifetime">Управление состоянием сервиса</param>
+public class BookingStreamingService(
         BookingGenerator generator,
         ILogger<BookingStreamingService> logger,
         IOptions<BookingStreamingOptions> options,
         IHostApplicationLifetime hostApplicationLifetime
-        )
-    {
-        _generator = generator;
-        _logger = logger;
-        _options = options.Value;
-        _hostApplicationLifetime = hostApplicationLifetime;
-    }
-
+        ) : BackgroundService
+{
     /// <summary>
     /// Генерация броней и отправка в обработчик
     /// </summary>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        _logger.LogInformation("Generator started. Waiting for 5 seconds...");
+        logger.LogInformation("Generator started. Waiting for 5 seconds...");
         await Task.Delay(5000, stoppingToken);
 
         var apiUrl = Environment.GetEnvironmentVariable("services__apiservice__https__0")
@@ -45,11 +36,11 @@ public class BookingStreamingService : BackgroundService
         var clientIds = Enumerable.Range(1, 10);
         var roomIds = Enumerable.Range(1, 10);
 
-        _logger.LogInformation("Generate {Count} bookings...", _options.BookingCount);
+        logger.LogInformation("Generate {Count} bookings...", options.Value.BookingCount);
 
-        var generatedBookings = _generator.Generate(clientIds, roomIds, _options.BookingCount);
+        var generatedBookings = generator.Generate(clientIds, roomIds, options.Value.BookingCount);
 
-        _logger.LogInformation("Starting streaming sending...");
+        logger.LogInformation("Starting streaming sending...");
 
         using var call = client.GenerateBookings(cancellationToken: stoppingToken);
 
@@ -66,23 +57,23 @@ public class BookingStreamingService : BackgroundService
                 };
 
                 await call.RequestStream.WriteAsync(request);
-                _logger.LogInformation("Sending booking for ClientId: {ClientId}", request.ClientId);
+                logger.LogInformation("Sending booking for ClientId: {ClientId}", request.ClientId);
 
-                await Task.Delay(_options.DelayMilliseconds, stoppingToken);
+                await Task.Delay(options.Value.DelayMilliseconds, stoppingToken);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error while streaming");
+                logger.LogError(ex, "Error while streaming");
             }
         }
 
         await call.RequestStream.CompleteAsync();
         var response = await call.ResponseAsync;
 
-        _logger.LogInformation("Server responce: {Message}. records made: {CreatedCount}",
+        logger.LogInformation("Server responce: {Message}. records made: {CreatedCount}",
             response.Message, response.CreatedCount);
 
-        _logger.LogInformation("Done. Stoping work...");
-        _hostApplicationLifetime.StopApplication();
+        logger.LogInformation("Done. Stoping work...");
+        hostApplicationLifetime.StopApplication();
     }
 }

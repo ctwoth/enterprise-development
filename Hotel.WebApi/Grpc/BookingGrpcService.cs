@@ -7,19 +7,9 @@ namespace Hotel.WebApi.Grpc;
 /// <summary>
 /// gRPC-сервис приема сгенерированных бронирований
 /// </summary>
-public class BookingGrpcService : BookingGeneratorService.BookingGeneratorServiceBase
+/// <param name="bookingService">Сервис бронирований</param>
+public class BookingGrpcService(IBookingService bookingService) : BookingGeneratorService.BookingGeneratorServiceBase
 {
-    private readonly IBookingService _bookingService;
-
-    /// <summary>
-    /// Конструктор
-    /// </summary>
-    /// <param name="bookingService">Сервис бронированний</param>
-    public BookingGrpcService(IBookingService bookingService)
-    {
-        _bookingService = bookingService;
-    }
-
     /// <summary>
     /// Чтение броней из потока и отпрвка их в ДБ
     /// </summary>
@@ -41,7 +31,7 @@ public class BookingGrpcService : BookingGeneratorService.BookingGeneratorServic
                 request.DaysOfStay
             );
 
-            await _bookingService.CreateAsync(dto, context.CancellationToken);
+            await bookingService.CreateAsync(dto, context.CancellationToken);
             count++;
         }
 

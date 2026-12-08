@@ -71,6 +71,6 @@ public class AnalyticsController(IAnalyticsService analyticsService) : Controlle
     /// <returns>5 Клиентов с суммой снятий</returns>
     [HttpGet("top5-clients")]
     [ProducesResponseType(typeof(IEnumerable<ClientTotalSpentDto>), 200)]
-    public async Task<IActionResult> GetTop5Clients(CancellationToken ct)
+    public async Task<  IActionResult> GetTop5Clients(CancellationToken ct)
         => Ok(await analyticsService.GetTop5ClientsByTotalSpentAsync(ct));
 }

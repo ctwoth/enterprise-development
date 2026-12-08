@@ -1,4 +1,5 @@
 ﻿@page "/clients"
+@page "/clients/{HighlightId:int}"
 @using Hotel.Application.Contracts.Client
 @inject HttpClient Http
 @inject NavigationManager Navigation
@@ -28,7 +29,7 @@ else
         <tbody>
             @foreach (var client in clients)
             {
-                <tr>
+                <tr class="@(client.Id == HighlightId ? "table-warning" : "")">
                     <td>@client.Id</td>
                     <td>@client.Surname @client.Name @client.Patronymic</td>
                     <td>@client.BirthDate</td>
@@ -44,6 +45,8 @@ else
 }
 
 @code {
+    [Parameter] public int? HighlightId { get; set; }
+
     private List<ClientResponseDto>? clients;
 
     private readonly System.Text.Json.JsonSerializerOptions _options = new(System.Text.Json.JsonSerializerDefaults.Web)

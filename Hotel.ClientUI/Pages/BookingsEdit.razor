@@ -1,6 +1,8 @@
 ﻿@page "/bookings/edit"
 @page "/bookings/edit/{Id:int}"
 @using Hotel.Application.Contracts.Booking
+@using Hotel.Application.Contracts.Client
+@using Hotel.Application.Contracts.Room
 @inject HttpClient Http
 @inject NavigationManager Navigation
 
@@ -13,23 +15,53 @@
 else
 {
     <EditForm Model="model" OnValidSubmit="@Save">
+        <DataAnnotationsValidator />
+        
+        @if (!string.IsNullOrEmpty(serverError))
+        {
+            <div class="alert alert-danger">@serverError</div>
+        }
+
         <div class="mb-3">
-            <label class="form-label">ID клиента</label>
-            <!-- ИСПРАВЛЕНИЕ: InputText заменен на InputNumber, так как ClientId это int? -->
-            <InputNumber @bind-Value="model.ClientId" class="form-control" />
+            <label class="form-label">Клиент</label>
+            <InputSelect @bind-Value="model.ClientId" class="form-select">
+                <option value="">Выберите клиента</option>
+                @if (clients != null)
+                {
+                    @foreach (var c in clients)
+                    {
+                        <option value="@c.Id">@c.Surname @c.Name (@c.PassportNumber)</option>
+                    }
+                }
+            </InputSelect>
+            <ValidationMessage For="@(() => model.ClientId)" />
         </div>
+
         <div class="mb-3">
-            <label class="form-label">ID комнаты</label>
-            <InputNumber @bind-Value="model.RoomId" class="form-control" />
+            <label class="form-label">Номер</label>
+            <InputSelect @bind-Value="model.RoomId" class="form-select">
+                <option value="">Выберите номер</option>
+                @if (rooms != null)
+                {
+                    @foreach (var r in rooms)
+                    {
+                        <option value="@r.Id">Номер @r.Number (Этаж @r.Floor, Катоегория @r.RoomType.Category)</option>
+                    }
+                }
+            </InputSelect>
+            <ValidationMessage For="@(() => model.RoomId)" />
         </div>
+
         <div class="mb-3">
             <label class="form-label">Дата заезда</label>
             <InputDate @bind-Value="model.CheckInDate" class="form-control" />
+            <ValidationMessage For="@(() => model.CheckInDate)" />
         </div>
+
         <div class="mb-3">
-            <label class="form-label">Длительность заезда</label>
-            <!-- ИСПРАВЛЕНИЕ: Исправлена опечатка DaysOfstay на DaysOfStay, и заменен на InputNumber -->
+            <label class="form-label">Длительность заезда (дней)</label>
             <InputNumber @bind-Value="model.DaysOfStay" class="form-control" />
+            <ValidationMessage For="@(() => model.DaysOfStay)" />
         </div>
 
         <button type="submit" class="btn btn-success">Сохранить</button>
@@ -42,35 +74,48 @@ else
 
     private class BookingFormModel
     {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Выберите клиента")]
         public int? ClientId { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Выберите номер")]
         public int? RoomId { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Укажите дату")]
         public DateOnly? CheckInDate { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Укажите дни")]
+        [System.ComponentModel.DataAnnotations.Range(1, 365, ErrorMessage = "От 1 до 365 дней")]
         public int? DaysOfStay { get; set; }
     }
 
     private BookingFormModel? model;
+    private List<ClientResponseDto>? clients;
+    private List<RoomResponseDto>? rooms;
+    private string? serverError;
 
     protected override async Task OnInitializedAsync()
     {
         model = new BookingFormModel();
 
+        var options = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)
+        {
+            Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() }
+        };
+
+        clients = await Http.GetFromJsonAsync<List<ClientResponseDto>>("api/clients", options);
+        rooms = await Http.GetFromJsonAsync<List<RoomResponseDto>>("api/rooms", options);
+
         if (Id != 0)
         {
             try
             {
-                var options = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)
-                {
-                    Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() }
-                };
-
                 var response = await Http.GetFromJsonAsync<BookingResponseDto>($"api/bookings/{Id}", options);
-
                 if (response != null)
                 {
                     model.ClientId = response.Client.Id;
                     model.RoomId = response.Room.Id;
                     model.CheckInDate = response.CheckInDate;
-                    model.DaysOfStay = (int) response.DaysOfStay;
+                    model.DaysOfStay = (int?)response.DaysOfStay;
                 }
             }
             catch (Exception ex)
@@ -82,11 +127,13 @@ else
 
     private async Task Save()
     {
+        serverError = null;
+        
         var dto = new BookingCreateUpdateDto(
             model!.ClientId,
             model.RoomId,
             model.CheckInDate,
-            (uint?) model.DaysOfStay
+            (uint?)model.DaysOfStay
         );
 
         try
@@ -107,12 +154,13 @@ else
             }
             else
             {
-                Console.WriteLine($"Ошибка сервера: {await response.Content.ReadAsStringAsync()}");
+                var errorContent = await response.Content.ReadAsStringAsync();
+                serverError = $"Ошибка сервера: {errorContent}";
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Ошибка отправки: {ex.Message}");
+            serverError = $"Ошибка сети: {ex.Message}";
         }
     }
 

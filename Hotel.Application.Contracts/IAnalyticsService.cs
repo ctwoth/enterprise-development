@@ -1,40 +1,8 @@
 ﻿using Hotel.Application.Contracts.Booking;
-using Hotel.Application.Contracts.Client;
+using Hotel.Application.Contracts.Analitic;
 using Hotel.Domain.Shared.Enums;
 
 namespace Hotel.Application.Contracts;
-
-/// <summary>
-/// DTO категории номеров и их клиентов
-/// </summary>
-/// <param name="Category">Категория номеров</param>
-/// <param name="Clients">Клиенты</param>
-public record ClientsByRoomTypeDto(
-    RoomCategory Category,
-    IEnumerable<ClientResponseDto> Clients
-);
-
-/// <summary>
-/// DTO номера и кол-ва его бронирований
-/// </summary>
-/// <param name="RoomId">Id номера</param>
-/// <param name="RoomNumber">Номер комнаты</param>
-/// <param name="BookingCount">Кол-во бронирований</param>
-public record RoomBookingCountDto(
-    int RoomId,
-    uint RoomNumber,
-    int BookingCount
-);
-
-/// <summary>
-/// DTO клиента и его суммарных трат на бронирования
-/// </summary>
-/// <param name="Client">Клиент</param>
-/// <param name="TotalSpent">Сумма бронирований</param>
-public record ClientTotalSpentDto(
-    ClientResponseDto Client,
-    double TotalSpent
-);
 
 /// <summary>
 /// Интерфейс служды аналитической службы

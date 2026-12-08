@@ -1,4 +1,5 @@
 ﻿@page "/bookings"
+@page "/bookings/{HighlightId:int}"
 @using Hotel.Application.Contracts.Booking
 @inject HttpClient Http
 @inject NavigationManager Navigation
@@ -12,10 +13,6 @@
 @if (bookings == null)
 {
     <p><em>Загрузка данных...</em></p>
-}
-else if (!bookings.Any())
-{
-    <p><em>Броней пока нет.</em></p>
 }
 else
 {
@@ -33,10 +30,18 @@ else
         <tbody>
             @foreach (var booking in bookings)
             {
-                <tr>
+                <tr class="@(booking.Id == HighlightId ? "table-warning" : "")">
                     <td>@booking.Id</td>
-                    <td>@booking.Client.Surname @booking.Client.Name</td>
-                    <td>@booking.Room.Number</td>
+                    <td>
+                        <a href="/clients/@booking.Client.Id" title="Перейти к клиенту">
+                            @booking.Client.Surname @booking.Client.Name
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/rooms/@booking.Room.Id" title="Перейти к номеру">
+                            Номер @booking.Room.Number
+                        </a>
+                    </td>
                     <td>@booking.CheckInDate</td>
                     <td>@booking.DaysOfStay</td>
                     <td>@booking.TotalPrice ₽</td>
@@ -51,6 +56,7 @@ else
 }
 
 @code {
+    [Parameter] public int? HighlightId { get; set; }
     private List<BookingResponseDto>? bookings;
 
     protected override async Task OnInitializedAsync()

@@ -26,7 +26,7 @@ public class BookingStreamingService(
         await Task.Delay(5000, stoppingToken);
 
         var apiUrl = Environment.GetEnvironmentVariable("services__apiservice__https__0")
-                     ?? "https://localhost:7176";
+                     ?? "http://localhost:5164";
 
         using var channel = GrpcChannel.ForAddress(apiUrl);
         var client = new BookingGeneratorService.BookingGeneratorServiceClient(channel);

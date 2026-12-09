@@ -38,15 +38,15 @@ public class BookingStreamingService(
 
         while (!stoppingToken.IsCancellationRequested)
         {
-            var generatedBookings = generator.Generate(clientIds, roomIds, options.Value.BookingCount);
-
-            logger.LogInformation("Starting streaming sending...");
-
-            using var call = client.GenerateBookings(cancellationToken: stoppingToken);
-
-            foreach (var bookingDto in generatedBookings)
+            try
             {
-                try
+                var generatedBookings = generator.Generate(clientIds, roomIds, options.Value.BookingCount);
+
+                logger.LogInformation("Starting streaming sending...");
+
+                using var call = client.GenerateBookings(cancellationToken: stoppingToken);
+
+                foreach (var bookingDto in generatedBookings)
                 {
                     var request = new CreateBookingGrpcRequest
                     {
@@ -61,14 +61,19 @@ public class BookingStreamingService(
 
                     await Task.Delay(options.Value.DelayMilliseconds, stoppingToken);
                 }
-                catch (Exception ex)
-                {
-                    logger.LogError(ex, "Error while streaming, waiting next iteration...");
-                    
-                }
-                logger.LogInformation($"Waiting {options.Value.DelaySeconds} seconds before next generation...");
-                await Task.Delay(TimeSpan.FromSeconds(options.Value.DelaySeconds), stoppingToken);
+                await call.RequestStream.CompleteAsync();
+
+                var response = await call.ResponseAsync;
+                logger.LogInformation($"Server responded: {response.Message}");
             }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error while streaming, waiting next iteration...");
+
+            }
+            logger.LogInformation($"Waiting {options.Value.DelaySeconds} seconds before next generation...");
+            await Task.Delay(TimeSpan.FromSeconds(options.Value.DelaySeconds), stoppingToken);
+
         }
     }
 }

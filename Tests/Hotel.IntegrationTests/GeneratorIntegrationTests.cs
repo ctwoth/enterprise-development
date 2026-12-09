@@ -37,6 +37,6 @@ public class GeneratorIntegrationTests : IClassFixture<GeneratorAppHostFixture>
         var bookings = await response.Content
             .ReadFromJsonAsync<List<BookingResponseDto>>(_options, TestContext.Current.CancellationToken);
 
-        Assert.True(bookings!.Count >= 15, "Generator don't append any bookings.");
+        Assert.True(bookings!.Count > 15, "Generator don't append any bookings.");
     }
 }
